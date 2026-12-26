@@ -7,13 +7,6 @@ ARG GROUP=code
 ARG USER_UID=1000
 ARG USER_GID=$USER_UID
 ARG WORKSPACE_PATH=/workspace
-ARG TARGETARCH
-
-# Latest version: https://github.com/boxboat/fixuid/releases
-ENV FIXUID_VERSION=0.6.0
-
-RUN curl -fsSLo /tmp/fixuid.tar.gz "https://github.com/boxboat/fixuid/releases/download/v$FIXUID_VERSION/fixuid-${FIXUID_VERSION}-linux-${TARGETARCH}.tar.gz" \
-    && tar -xf /tmp/fixuid.tar.gz -C /usr/local/bin fixuid
 
 RUN apt-get update \
     && apt-get install --assume-yes --no-install-recommends \
@@ -23,10 +16,10 @@ RUN apt-get update \
     && apt-get clean --assume-yes \
     && rm -rf /var/lib/apt/lists/*
 
-RUN groupadd --gid "$USER_GID" "$USER" \
-    && useradd --uid "$USER_UID" --gid "$USER_GID" --create-home "$USER" --shell /bin/bash \
+# The base image already contains the user, fixuid and its config
+RUN groupmod --gid "$USER_GID" "$GROUP" \
+    && usermod --uid "$USER_UID" --gid "$USER_GID" "$USER" \
     && mkdir -p \
-        /etc/fixuid \
         "$WORKSPACE_PATH" \
         "/home/$USER/.vscode-server/extensions" \
         "/home/$USER/.composer" \
@@ -35,8 +28,7 @@ RUN groupadd --gid "$USER_GID" "$USER" \
         "/home/$USER/.vscode-server" \
         "/home/$USER/.composer" \
     && echo "$USER" ALL=\(root\) NOPASSWD:ALL > "/etc/sudoers.d/$USER" \
-    && chmod 0440 "/etc/sudoers.d/$USER" \
-    && printf "user: $USER\ngroup: $GROUP\npaths:\n  - /var/www\n  - /home/$USER\n\n" > /etc/fixuid/config.yml
+    && chmod 0440 "/etc/sudoers.d/$USER"
 
 WORKDIR $WORKSPACE_PATH
 
