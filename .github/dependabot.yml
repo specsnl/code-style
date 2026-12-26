@@ -9,13 +9,6 @@ updates:
     labels:
       - dependencies
       - composer
-  - package-ecosystem: "npm"
-    directory: "/"
-    schedule:
-      interval: "weekly"
-    labels:
-      - dependencies
-      - npm
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
@@ -24,9 +17,7 @@ updates:
       - dependencies
       - github-actions
   - package-ecosystem: "docker"
-    directories:
-      - "/"
-      - "/.devcontainer"
+    directory: "/.devcontainer"
     schedule:
       interval: "weekly"
     labels:
