@@ -118,8 +118,7 @@ tasks:
     desc: Check style of Markdown files
     cmds:
       - docker run
-        --interactive
-        --tty
+        $(test -t 0 && echo --interactive --tty)
         --rm
         --volume {{.LOCAL_PWD}}:/workdir
         davidanson/markdownlint-cli2:{{.MARKDOWNLINT_VERSION}}
