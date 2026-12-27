@@ -9,9 +9,6 @@ services:
     build:
       context: .
       dockerfile: .devcontainer/Dockerfile
-      args:
-        IMAGE_REGISTRY_PHP: $IMAGE_REGISTRY_PHP
-        IMAGE_TAG_PHP: $IMAGE_TAG_PHP
     volumes:
       - $HOME/.ssh/known_hosts:/home/code/.ssh/known_hosts:ro
       # - $HOME/.composer/auth.json:/home/code/.composer/auth.json:ro

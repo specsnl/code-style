@@ -1,6 +1,4 @@
-ARG IMAGE_REGISTRY_PHP
-ARG IMAGE_TAG_PHP
-FROM $IMAGE_REGISTRY_PHP:$IMAGE_TAG_PHP
+FROM ghcr.io/specsnl/php84/builder:1.7.1
 
 ARG USER=code
 ARG GROUP=code
@@ -17,6 +15,7 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 # The base image already contains the user, fixuid and its config
+# usermod only re-owns the home directory, so the XDG directories of the base image are re-owned here
 RUN groupmod --gid "$USER_GID" "$GROUP" \
     && usermod --uid "$USER_UID" --gid "$USER_GID" "$USER" \
     && mkdir -p \
@@ -27,6 +26,9 @@ RUN groupmod --gid "$USER_GID" "$GROUP" \
         "$WORKSPACE_PATH" \
         "/home/$USER/.vscode-server" \
         "/home/$USER/.composer" \
+        /cache \
+        /config \
+        /data \
     && echo "$USER" ALL=\(root\) NOPASSWD:ALL > "/etc/sudoers.d/$USER" \
     && chmod 0440 "/etc/sudoers.d/$USER"
 
